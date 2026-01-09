@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>成为VIP</title>
+    <style>
+        .vip-container {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .vip-plan {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            margin: 20px 0;
+            border: 1px solid #1E90FF;
+            border-radius: 8px;
+            background-color: #FFFFFF;
+            box-shadow: 0 2px 10px rgba(30, 144, 255, 0.1);
+            transition: transform 0.3s ease;
+        }
+        .vip-plan:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(30, 144, 255, 0.15);
+        }
+        .vip-plan-info {
+            flex-grow: 1;
+        }
+        .vip-plan-title {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #1E90FF;
+        }
+        .vip-plan-price {
+            font-size: 20px;
+            color: #333333;
+        }
+        .buy-button {
+            padding: 10px 30px;
+            background-color: #1E90FF;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        .buy-button:hover {
+            background-color: #0066CC;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 5px rgba(0, 102, 204, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="vip-container">
+        <h1 style="text-align: center;">成为VIP会员</h1>
+        <div class="vip-plan">
+            <div class="vip-plan-info">
+                <div class="vip-plan-title">1个月VIP</div>
+                <div class="vip-plan-price">￥30.00</div>
+            </div>
+            <button class="buy-button" data-months="1" data-price="30.00">购买</button>
+        </div>
+        <div class="vip-plan">
+            <div class="vip-plan-info">
+                <div class="vip-plan-title">3个月VIP</div>
+                <div class="vip-plan-price">￥80.00</div>
+            </div>
+            <button class="buy-button" data-months="3" data-price="80.00">购买</button>
+        </div>
+        <div class="vip-plan">
+            <div class="vip-plan-info">
+                <div class="vip-plan-title">12个月VIP</div>
+                <div class="vip-plan-price">￥300.00</div>
+            </div>
+            <button class="buy-button" data-months="12" data-price="300.00">购买</button>
+        </div>
+    </div>
+
+    <script>
+        // 页面加载完成时执行
+        window.onload = function() {
+            // 为所有购买按钮添加点击事件监听
+            document.querySelectorAll('.buy-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    const months = parseInt(this.getAttribute('data-months'));
+                    const price = parseFloat(this.getAttribute('data-price'));
+                    const subject = months + '个月VIP';
+                    payWithAlipay(price, subject);
+                });
+            });
+
+            // 电影卡片鼠标悬停和点击事件
+            document.querySelectorAll('.movie-card').forEach(function(card) {
+                card.addEventListener('mouseenter', function() {
+                    var tip = this.querySelector('.hover-tip');
+                    if (tip) tip.style.display = 'block';
+                });
+                card.addEventListener('mouseleave', function() {
+                    var tip = this.querySelector('.hover-tip');
+                    if (tip) tip.style.display = 'none';
+                });
+                card.addEventListener('click', function() {
+                    var video = this.getAttribute('data-video');
+                    if (video) {
+                        window.location.href = '/videoPlayer.html?video=' + video;
+                    }
+                });
+            });
+        };
+
+        function payWithAlipay(amount, subject) {
+            if (!amount || amount <= 0) {
+                alert("金额必须大于0！");
+                return;
+            }
+            // 创建表单
+            var form = document.createElement('form');
+            form.method = 'GET';
+            form.action = '/alipay/pay';
+            form.target = '_blank';
+
+            // 金额参数
+            var amountInput = document.createElement('input');
+            amountInput.type = 'hidden';
+            amountInput.name = 'amount';
+            amountInput.value = amount;
+            form.appendChild(amountInput);
+
+            // 商品名称参数
+            var subjectInput = document.createElement('input');
+            subjectInput.type = 'hidden';
+            subjectInput.name = 'subject';
+            subjectInput.value = subject;
+            form.appendChild(subjectInput);
+
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        }
+    </script>
+</body>
+</html> 

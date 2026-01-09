@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商品</title>
+    <!-- 引入 Element UI 样式 -->
+    <style>
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+        .nav-button {
+            margin: 0 10px;
+            padding: 10px 20px;
+            background-color: rgba(0, 78, 179, 0.48);
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        .nav-button:hover {
+            background-color: #66b1ff;
+        }
+    </style>
+    <link rel="stylesheet" href="/css/index2.css">
+    <link rel="stylesheet" href="/css/navbar.css">
+    <script src="/js/VipLabel.js"></script>
+</head>
+<body>
+
+<div class="navbar">
+    <div class="left-links">
+        <a th:href="@{/index}">主页</a>
+        <a th:href="@{/rank}">分类</a>
+        <a th:href="@{/search}">搜索</a>
+        <a th:href="@{/PayView}">商城</a>
+
+    </div>
+    <div class="right-links">
+        <a id="vip-tag" style="display: none;">VIP</a>
+        <a id="noVip-tag" href="/vip.html" style="cursor: pointer; text-decoration: none; color: inherit;">普通</a>
+        <div th:if="${session.user}">
+                <span id="head_span1">
+                    <a th:href="@{/toLogOut(returnUrl=${httpServletRequest.requestURI + (httpServletRequest.queryString != null ? '?' + httpServletRequest.queryString : '')})}">退出</a>&nbsp;&nbsp;|&nbsp;&nbsp;
+                </span>
+        </div>
+        <div th:unless="${session.user}">
+                <span id="head_span2">
+                    <a th:href="@{/toLoginPage(returnUrl=${httpServletRequest.requestURI + (httpServletRequest.queryString != null ? '?' + httpServletRequest.queryString : '')})}">登录</a>&nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a th:href="@{/toRegisterPage(returnUrl=${httpServletRequest.requestURI + (httpServletRequest.queryString != null ? '?' + httpServletRequest.queryString : '')})}">注册</a>&nbsp;&nbsp;|&nbsp;&nbsp;
+                </span>
+        </div>
+    </div>
+</div>
+
+
+
+<div class="nav-container">
+</div>
+
+
+
+
+
+
+<div id="app" style="padding: 10px">
+    <el-table stripe :data="tableData">
+        <el-table-column label="id" prop="id"></el-table-column>
+        <el-table-column label="商品名称" prop="name"></el-table-column>
+        <el-table-column label="商品价格" prop="price"></el-table-column>
+        <el-table-column label="商品描述" prop="description"></el-table-column>
+        <el-table-column label="库存" prop="store"></el-table-column>
+        <el-table-column label="创建时间" prop="createTime"></el-table-column>
+        <el-table-column label="更新时间" prop="updateTime"></el-table-column>
+        <el-table-column label="单位" prop="unit"></el-table-column>
+        <el-table-column label="操作">
+            <template slot-scope="scope">
+                <el-button @click="handlePay(scope.row)" type="primary" size="small">购买</el-button>
+            </template>
+        </el-table-column>
+    </el-table>
+</div>
+
+<!-- 引入 Vue 和 Element UI -->
+<script src="/js/vue2.js"></script>
+<script src="/js/index1.js"></script>
+
+<script>
+    const baseUrl = "http://localhost:8099";
+    new Vue({
+        el: '#app',
+        data() {
+            return {
+                tableData: []
+            }
+        },
+        created() {
+            this.load()
+        },
+        methods: {
+            load() {
+                fetch(baseUrl + '/api/goods')
+                    .then(res => res.json())
+                    .then(res => {
+                        this.tableData = res;
+                    })
+            },
+            handlePay(row) {
+                // 检查用户登录状态
+                fetch('/checkMembership', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                }).then(response => response.json()).then(data => {
+                    if (data.userStatus === 0) {
+                        this.$message.error("请先登录");
+                        return;
+                    }
+                    
+                    // 创建表单
+                    var form = document.createElement('form');
+                    form.method = 'GET';
+                    form.action = '/alipay/pay';
+                    form.target = '_blank';
+                    
+                    // 添加金额参数
+                    var amountInput = document.createElement('input');
+                    amountInput.type = 'hidden';
+                    amountInput.name = 'amount';
+                    amountInput.value = row.price;
+                    form.appendChild(amountInput);
+                    
+                    // 添加商品名称参数
+                    var subjectInput = document.createElement('input');
+                    subjectInput.type = 'hidden';
+                    subjectInput.name = 'subject';
+                    subjectInput.value = row.name;
+                    form.appendChild(subjectInput);
+                    
+                    // 提交表单
+                    document.body.appendChild(form);
+                    form.submit();
+                    document.body.removeChild(form);
+                }).catch(err => {
+                    this.$message.error("检查用户状态失败");
+                });
+            }
+        }
+    });
+</script>
+
+<script>
+function pay(amount, subject) {
+    // 创建表单
+    var form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '/alipay/pay';
+    
+    // 添加金额参数
+    var amountInput = document.createElement('input');
+    amountInput.type = 'hidden';
+    amountInput.name = 'amount';
+    amountInput.value = amount;
+    form.appendChild(amountInput);
+    
+    // 添加商品名称参数
+    var subjectInput = document.createElement('input');
+    subjectInput.type = 'hidden';
+    subjectInput.name = 'subject';
+    subjectInput.value = subject;
+    form.appendChild(subjectInput);
+    
+    // 提交表单
+    document.body.appendChild(form);
+    form.submit();
+}
+</script>
+
+<!-- 移除旧的支付按钮 -->
+<div class="product-item" style="display: none;">
+    <h3>VIP会员</h3>
+    <p>价格：￥29.9</p>
+    <button onclick="pay('29.9', 'VIP会员')">立即购买</button>
+</div>
+</body>
+</html>

@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS vip_orders (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    months INT NOT NULL,
+    price DOUBLE NOT NULL,
+    create_time DATETIME NOT NULL,
+    status VARCHAR(20) NOT NULL
+); 

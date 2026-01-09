@@ -1,0 +1,324 @@
+<!DOCTYPE HTML>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Movie</title>
+    <link rel="stylesheet" href="/css/navbar.css">
+    <meta http-equiv="Content-type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <style>
+        body {
+            background-color: #FFFFFF;
+            color: #333333;
+        }
+
+        /* 轮播图部分 */
+        .carousel {
+            position: relative;
+            width: 100%;
+            max-width: 1000px;
+            margin: 20px auto;
+            overflow: hidden;
+            border-radius: 10px;
+            background-color: #FFFFFF;
+            box-shadow: 0 0 20px rgba(30, 144, 255, 0.2);
+        }
+
+        .slides {
+            display: flex;
+            transition: transform 0.5s ease-in-out;
+        }
+
+        .slide {
+            min-width: 100%;
+            height: 500px;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .carousel-controls {
+            position: absolute;
+            top: 50%;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            transform: translateY(-50%);
+        }
+
+        .carousel-controls span {
+            cursor: pointer;
+            font-size: 2rem;
+            color: #FFFFFF;
+            width: 60px;
+            height: 50px;
+            padding-top: 7px;
+            padding-bottom: 3px;
+            text-align: center;
+            background: rgba(30, 144, 255, 0.5);
+            border-radius: 50%;
+            user-select: none;
+        }
+
+        .content {
+            width: 100%;
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #FFFFFF;
+        }
+
+        .recommendations, .upcoming {
+            margin-bottom: 40px;
+            background-color: #FFFFFF;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(30, 144, 255, 0.2);
+        }
+
+        .movie-cards {
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .movie-card {
+            background: #FFFFFF;
+            padding: 10px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(30, 144, 255, 0.2);
+            text-align: center;
+            width: 30%;
+            border: 1px solid #1E90FF;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(30, 144, 255, 0.3);
+        }
+
+        .movie-card img {
+            width: 100%;
+            border-radius: 10px;
+            border: 1px solid #1E90FF;
+        }
+
+        .movie-card p {
+            color: #333333 !important;
+            background-color: #FFFFFF !important;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            color: #333333;
+        }
+
+        p {
+            color: #333333;
+        }
+
+        /* 报表模块样式 */
+        .container {
+            background-color: #FFFFFF !important;
+            border: 1px solid #1E90FF !important;
+            box-shadow: 0 0 20px rgba(30, 144, 255, 0.2) !important;
+        }
+
+        #downloadButton1, #downloadButton2 {
+            background-color: #1E90FF !important;
+            color: #FFFFFF !important;
+            border: none !important;
+            box-shadow: 0 4px 8px rgba(30, 144, 255, 0.2) !important;
+            transition: background-color 0.3s;
+        }
+
+        #downloadButton1:hover, #downloadButton2:hover {
+            background-color: #0066CC !important;
+        }
+
+        /* 确保所有文字颜色为深灰色 */
+        .text-muted {
+            color: #333333 !important;
+        }
+
+        /* 确保所有背景为白色 */
+        .bg-light, .bg-white {
+            background-color: #FFFFFF !important;
+        }
+
+        .hover-tip {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(30, 144, 255, 0.9);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            display: none;
+            z-index: 1;
+        }
+    </style>
+
+<!--    <script src="/js/jquery-3.4.1.js"></script>-->
+<!--    <script src="/js/echarts.min.js"></script>-->
+<!--    <script src="/js/VipLabel.js"></script>-->
+    <script>
+        var currentSlide = 0;
+        function showSlide(index) {
+            var slides = document.getElementsByClassName('slide');
+            for (var i = 0; i < slides.length; i++) {
+                slides[i].style.display = 'none';
+            }
+            slides[index].style.display = 'block';
+        }
+
+        function changeSlide(n) {
+            currentSlide += n;
+            var slides = document.getElementsByClassName('slide');
+            if (currentSlide >= slides.length) {
+                currentSlide = 0;
+            }
+            if (currentSlide < 0) {
+                currentSlide = slides.length - 1;
+            }
+            showSlide(currentSlide);
+        }
+
+        window.onload = function() {
+            showSlide(currentSlide);
+            setInterval(function() {
+                changeSlide(1);
+            }, 3000);
+
+            function checkMembership() {
+                fetch('/checkMembership', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (!data.isVip) {
+                            document.getElementById('noVip-tag').style.display = 'block';
+                        }
+                        else{
+                            document.getElementById('vip-tag').style.display = 'block';
+                        }
+                    });
+            }
+
+            checkMembership();
+
+            // 电影卡片鼠标悬停和点击事件
+            document.querySelectorAll('.movie-card').forEach(function(card) {
+                card.addEventListener('mouseenter', function() {
+                    var tip = this.querySelector('.hover-tip');
+                    if (tip) tip.style.display = 'block';
+                });
+                card.addEventListener('mouseleave', function() {
+                    var tip = this.querySelector('.hover-tip');
+                    if (tip) tip.style.display = 'none';
+                });
+                card.addEventListener('click', function() {
+                    var video = this.getAttribute('data-video');
+                    if (video) {
+                        window.location.href = '/videoPlayer.html?video=' + video;
+                    }
+                });
+            });
+        };
+    </script>
+</head>
+<body>
+<div class="navbar">
+    <div class="left-links">
+        <a th:href="@{/index}">主页</a>
+        <a th:href="@{/rank}">分类</a>
+        <a th:href="@{/search}">搜索</a>
+        <a th:href="@{/PayView}">商城</a>
+
+    </div>
+    <div class="right-links">
+        <a id="vip-tag" style="display: none;">VIP</a>
+        <a id="noVip-tag" href="/vip.html" style="cursor: pointer; text-decoration: none; color: inherit;">普通</a>
+        <div th:if="${session.user}">
+                <span id="head_span1">
+                    <a th:href="@{/toLogOut(returnUrl=${httpServletRequest.requestURI + (httpServletRequest.queryString != null ? '?' + httpServletRequest.queryString : '')})}">退出</a>&nbsp;&nbsp;|&nbsp;&nbsp;
+                </span>
+        </div>
+        <div th:unless="${session.user}">
+                <span id="head_span2">
+                    <a th:href="@{/toLoginPage(returnUrl=${httpServletRequest.requestURI + (httpServletRequest.queryString != null ? '?' + httpServletRequest.queryString : '')})}">登录</a>&nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a th:href="@{/toRegisterPage(returnUrl=${httpServletRequest.requestURI + (httpServletRequest.queryString != null ? '?' + httpServletRequest.queryString : '')})}">注册</a>&nbsp;&nbsp;|&nbsp;&nbsp;
+                </span>
+        </div>
+    </div>
+</div>
+
+<div class="carousel">
+    <!-- 轮播图部分 -->
+    <div class="slides">
+        <div class="slide" style="background-image: url('/images/7.png'); background-size: cover; background-position: center;"></div>
+        <div class="slide" style="background-image: url('/images/8.png'); background-size: cover; background-position: center;"></div>
+        <div class="slide" style="background-image: url('/images/9.png'); background-size: cover; background-position: center;"></div>
+    </div>
+    <div class="carousel-controls">
+        <span class="prev" onclick="changeSlide(-1)">&#10094;</span>
+        <span class="next" onclick="changeSlide(1)">&#10095;</span>
+    </div>
+</div>
+
+<div class="content">
+    <section class="recommendations">
+        <h2>热门推荐</h2>
+        <p style="color: #555; margin-bottom: 20px;">精选热映大片，不容错过！跟随亿万观众的脚步，畅享视听盛宴。</p>
+        <div class="movie-cards">
+            <!-- 热门推荐电影卡片 -->
+            <div class="movie-card" data-video="1">
+                <img src="/images/1.png" alt="好东西">
+                <div class="hover-tip" style="display:none;">点击观看预告</div>
+                <p style="color: #555; margin-bottom: 20px;background-color: #f0f8ff;text-align: center">爱逞强的单亲妈妈王铁梅（宋佳 饰）带小孩王茉莉（曾慕梅 饰）搬到新家，结识了所谓清醒恋爱脑的邻居小叶（钟楚曦 饰）。两位性格迥异的女性，一个坚强，一个柔软，一个擅长给人当妈，一个擅长随时撒谎。面对旧创伤和新挑战，她们彼此温暖互相慰藉。</p>
+            </div>
+            <div class="movie-card" data-video="2">
+                <img src="/images/2.png" alt="出走的决心">
+                <div class="hover-tip" style="display:none;">点击观看预告</div>
+                <p style="color: #555; margin-bottom: 20px;background-color: #f0f8ff;text-align: center">天真浪漫的李红（咏梅 饰）一生有过许多梦想，18岁时憧憬大学，25岁时憧憬爱情，45岁时憧憬远游……但为了那些"对别人来说更重要"的事，她只能一等再等，也一再错过。50岁，她决心不再等待，活出不一样的人生！</p>
+            </div>
+            <div class="movie-card" data-video="3">
+                <img src="/images/3.png" alt="破地狱">
+                <div class="hover-tip" style="display:none;">点击观看预告</div>
+                <p style="color: #555; margin-bottom: 20px;background-color: #f0f8ff;text-align: center">婚礼策划师道生（黄子华 饰）因婚礼市场萧条而债台高筑，被迫改行成为葬礼经纪人。红白二事大相径庭，令道生处处碰壁，但最难一关是要得到喃呒师傅文哥（许冠文 饰）的认可。</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="upcoming">
+        <h2>即将上映</h2>
+        <p style="color: #555; margin-bottom: 20px;">重磅新片即将来袭，提前锁定影院座位，第一时间感受大片魅力！</p>
+        <div class="movie-cards">
+            <!-- 即将上映电影卡片 -->
+            <div class="movie-card">
+                <img src="/images/4.png" alt="地球特派员">
+                <p style="color: #555; margin-bottom: 20px;background-color: #f0f8ff;text-align: center">埃利奥被误认为是地球的领袖，他必须与古怪的外星生命体建立新的联系，渡过一场星际危机，并以某种方式发现自己真正的身份和位置。</p>
+            </div>
+            <div class="movie-card">
+                <img src="/images/5.png" alt="731">
+                <p style="color: #555; margin-bottom: 20px;background-color: #f0f8ff;text-align: center">影片以侵华日军731部队在中国东北进行的细菌实验为背景，通过一个小人物的曲折命运，揭露731部队的罪行。</p>
+            </div>
+            <div class="movie-card">
+                <img src="/images/6.png" alt="恶意">
+                <p style="color: #555; margin-bottom: 20px;background-color: #f0f8ff;text-align: center">影片围绕着滨江三院一起费解的双人坠楼案展开，资深媒体人叶攀（张小斐 饰）始终秉持追寻真相的原则，她在调查中先后将护士李悦和母亲尤茜报道为嫌疑人，却因此引发舆情，事态逐渐失控。</p>
+            </div>
+        </div>
+    </section>
+
+    <div style="display: flex; justify-content: center; align-items: center; background-color: #f0f8ff; padding: 20px; font-family: Arial, sans-serif;">
+        <!-- 左侧图片区域 -->
+        <!-- 已删除POI报表相关图片和右侧报表模块 -->
+    </div>
+
+</div>
+
+
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的订单</title>
+    <!-- 引入 Element UI 样式 -->
+    <style>
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+        .nav-button {
+            margin: 0 10px;
+            padding: 10px 20px;
+            background-color: rgba(0, 78, 179, 0.48);
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        .nav-button:hover {
+            background-color: #66b1ff;
+        }
+    </style>
+    <link rel="stylesheet" href="/css/index2.css">
+    <link rel="stylesheet" href="/css/navbar.css">
+    <script src="/js/VipLabel.js"></script>
+</head>
+<body>
+
+<div class="navbar">
+    <div class="left-links">
+        <a th:href="@{/index}">主页</a>
+        <a th:href="@{/rank}">分类</a>
+        <a th:href="@{/search}">搜索</a>
+        <a th:href="@{/PayView}">商城</a>
+        <a th:href="@{/OrdersView}">订单</a>
+    </div>
+    <div class="right-links">
+        <a id="vip-tag" style="display: none;">VIP</a>
+        <a id="noVip-tag" href="/vip.html" style="cursor: pointer; text-decoration: none; color: inherit;">普通</a>
+        <div th:if="${session.user}">
+                <span id="head_span1">
+                    <a th:href="@{/toLogOut(returnUrl=${httpServletRequest.requestURI + (httpServletRequest.queryString != null ? '?' + httpServletRequest.queryString : '')})}">退出</a>&nbsp;&nbsp;|&nbsp;&nbsp;
+                </span>
+        </div>
+        <div th:unless="${session.user}">
+                <span id="head_span2">
+                    <a th:href="@{/toLoginPage(returnUrl=${httpServletRequest.requestURI + (httpServletRequest.queryString != null ? '?' + httpServletRequest.queryString : '')})}">登录</a>&nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a th:href="@{/toRegisterPage(returnUrl=${httpServletRequest.requestURI + (httpServletRequest.queryString != null ? '?' + httpServletRequest.queryString : '')})}">注册</a>&nbsp;&nbsp;|&nbsp;&nbsp;
+                </span>
+        </div>
+    </div>
+</div>
+
+<div class="nav-container">
+    <h2>我的订单</h2>
+</div>
+
+<div id="app" style="padding: 10px">
+    <el-table stripe :data="tableData">
+        <el-table-column label="订单号" prop="orderId"></el-table-column>
+        <el-table-column label="商品名称" prop="name"></el-table-column>
+        <el-table-column label="支付金额" prop="total"></el-table-column>
+        <el-table-column label="状态" prop="state">
+            <template slot-scope="scope">
+                <el-tag :type="scope.row.state === '已支付' ? 'success' : 'warning'">{{ scope.row.state }}</el-tag>
+            </template>
+        </el-table-column>
+        <el-table-column label="创建时间" prop="createTime"></el-table-column>
+        <el-table-column label="支付时间" prop="payTime"></el-table-column>
+    </el-table>
+</div>
+
+<!-- 引入 Vue 和 Element UI -->
+<script src="/js/vue2.js"></script>
+<script src="/js/index1.js"></script>
+
+<script th:inline="javascript">
+    const currentUserId = [[${session.user != null ? session.user.userId : null}]];
+    const baseUrl = "http://localhost:8099";
+    
+    new Vue({
+        el: '#app',
+        data() {
+            return {
+                tableData: []
+            }
+        },
+        created() {
+            this.load()
+        },
+        methods: {
+            load() {
+                if (!currentUserId) {
+                    this.$message.warning("请先登录查看订单");
+                    return;
+                }
+                fetch(baseUrl + '/api/orders')
+                    .then(res => res.json())
+                    .then(res => {
+                        // Filter orders for current user
+                        this.tableData = res.filter(item => item.userId === currentUserId);
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        this.$message.error("加载订单失败");
+                    });
+            }
+        }
+    });
+</script>
+</body>
+</html>

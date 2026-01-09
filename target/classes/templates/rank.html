@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电影排行</title>
+    <script>
+        function filterMovies(type, value) {
+            let url = new URL(window.location.href);
+            url.searchParams.set(type, value);
+            url.searchParams.set("pageNo", 1);
+            window.location.href = url.toString();
+        }
+    </script>
+    <script src="/js/VipLabel.js"></script>
+    <link rel="stylesheet" href="/css/navbar.css">
+    <link rel="stylesheet" href="/css/common.css">
+    <style>
+        main {
+            padding-top: 20px;
+            padding-left: 100px;
+            padding-right: 100px;
+        }
+
+        .filters {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 100px;
+        }
+
+        .filter-group h2 {
+            margin: 0;
+        }
+
+        .b1,.b2,.b3 {
+            display: flex;
+            gap: 20px;
+        }
+
+        .b1 button,.b2 button,.b3 button {
+            background-color: #f2f2f2;
+            border: none;
+            color: #333;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .b1 button:hover,.b2 button:hover,.b3 button:hover {
+            background-color: #ddd;
+        }
+
+        .b1 button.active,.b2 button.active,.b3 button.active {
+            background-color: #1E90FF;
+            color: white;
+            transition: background-color 0.3s;
+        }
+
+        .b1 button.active:hover,.b2 button.active:hover,.b3 button.active:hover {
+            background-color: #0066CC;
+        }
+
+        .movie-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .movie {
+            width: 200px;
+            cursor: pointer;
+            transition: transform 0.3s;
+            margin-right: 30px;
+        }
+
+        .movie:hover {
+            transform: scale(1.05);
+        }
+
+        .movie img {
+            width: 100%;
+            height: auto;
+        }
+
+        .movie h2 {
+            font-size: 18px;
+            margin: 10px 0 5px;
+        }
+
+        .movie p {
+            margin: 5px 0;
+        }
+
+        .pagination {
+            background-color: #f2f2f2;
+            text-align: center;
+        }
+        .pagination a {
+            color: black;
+            padding: 8px 16px;
+            text-decoration: none;
+            transition: background-color .3s;
+            border: 1px solid #ddd;
+            margin: 0 4px;
+        }
+        .pagination a.active {
+            background-color: #4CAF50;
+            color: white;
+            border: 1px solid #4CAF50;
+        }
+        .pagination a:hover:not(.active) {
+            background-color: #ddd;
+        }
+    </style>
+</head>
+<body>
+<div class="navbar">
+    <div class="left-links">
+        <a th:href="@{/index}">主页</a>
+        <a th:href="@{/rank}">分类</a>
+        <a th:href="@{/search}">搜索</a>
+        <a th:href="@{/PayView}">商城</a>
+
+    </div>
+    <div class="right-links">
+        <a id="vip-tag" style="display: none;">VIP</a>
+        <a id="noVip-tag" href="/vip.html" style="cursor: pointer; text-decoration: none; color: inherit;">普通</a>
+        <div th:if="${session.user}">
+                <span id="head_span1">
+                    <a th:href="@{/toLogOut(returnUrl=${httpServletRequest.requestURI + (httpServletRequest.queryString != null ? '?' + httpServletRequest.queryString : '')})}">退出</a>&nbsp;&nbsp;|&nbsp;&nbsp;
+                </span>
+        </div>
+        <div th:unless="${session.user}">
+                <span id="head_span2">
+                    <a th:href="@{/toLoginPage(returnUrl=${httpServletRequest.requestURI + (httpServletRequest.queryString != null ? '?' + httpServletRequest.queryString : '')})}">登录</a>&nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a th:href="@{/toRegisterPage(returnUrl=${httpServletRequest.requestURI + (httpServletRequest.queryString != null ? '?' + httpServletRequest.queryString : '')})}">注册</a>&nbsp;&nbsp;|&nbsp;&nbsp;
+                </span>
+        </div>
+    </div>
+</div>
+
+
+<!--<header>-->
+<!--    <h1>MovieMania</h1>-->
+<!--</header>-->
+<main>
+    <section class="filters">
+        <div class="filter-group">
+            <h2>按类型</h2>
+            <div class="b1">
+                <button th:classappend="${genre == null || genre == '' ? 'active' : ''}" onclick="filterMovies('genre', '')"  >全部</button>
+                <button th:classappend="${genre == '冒险' ? 'active' : ''}" onclick="filterMovies('genre', '冒险')">冒险</button>
+                <button th:classappend="${genre == '爱情' ? 'active' : ''}" onclick="filterMovies('genre', '爱情')">爱情</button>
+                <button th:classappend="${genre == '动画' ? 'active' : ''}" onclick="filterMovies('genre', '动画')">动画</button>
+                <button th:classappend="${genre == '犯罪' ? 'active' : ''}" onclick="filterMovies('genre', '犯罪')">犯罪</button>
+                <button th:classappend="${genre == '科幻' ? 'active' : ''}" onclick="filterMovies('genre', '科幻')">科幻</button>
+                <button th:classappend="${genre == '古装' ? 'active' : ''}" onclick="filterMovies('genre', '古装')">古装</button>
+            </div>
+        </div>
+        <div class="filter-group">
+            <h2>按地区</h2>
+            <div class="b2">
+                <button th:classappend="${region == null || region == '' ? 'active' : ''}" onclick="filterMovies('region', '')"  >全部</button>
+                <button th:classappend="${region == '中国大陆' ? 'active' : ''}" onclick="filterMovies('region', '中国大陆')">大陆</button>
+                <button th:classappend="${region == '中国香港' ? 'active' : ''}" onclick="filterMovies('region', '中国香港')">香港</button>
+                <button th:classappend="${region == '中国台湾' ? 'active' : ''}" onclick="filterMovies('region', '中国台湾')">台湾</button>
+                <button th:classappend="${region == '美国' ? 'active' : ''}" onclick="filterMovies('region', '美国')">美国</button>
+                <button th:classappend="${region == '日本' ? 'active' : ''}" onclick="filterMovies('region', '日本')">日本</button>
+            </div>
+        </div>
+        <div class="filter-group">
+            <h2>排行榜</h2>
+            <div class="b3">
+                <button th:classappend="${rank == null || rank == '' ? 'active' : ''}" onclick="filterMovies('rank', '')"  >全部排行</button>
+                <button th:classappend="${rank == 'hot' ? 'active' : ''}" onclick="filterMovies('rank', 'hot')">热播排行</button>
+                <button th:classappend="${rank == 'week' ? 'active' : ''}" onclick="filterMovies('rank', 'week')">本周排行</button>
+                <button th:classappend="${rank == 'month' ? 'active' : ''}" onclick="filterMovies('rank', 'month')">本月排行</button>
+                <button th:classappend="${rank == 'rating' ? 'active' : ''}" onclick="filterMovies('rank', 'rating')">好评排行</button>
+            </div>
+        </div>
+    </section>
+    <h2>电影列表</h2>
+    <section class="movie-list">
+        <div th:each="movie : ${movies}" class="movie" th:onclick="'location.href=\'/movieView?movieId=' + ${movie.movieId} + '\';'">
+            <img th:src="'/image/' + ${movie.image}" th:alt="${movie.name}">
+            <h2 th:text="${movie.name}">Movie Name</h2>
+            <p th:text="'类型: ' + ${movie.genre}">Genre</p>
+            <p th:text="'地区: ' + ${movie.region}">Region</p>
+            <div class="clear"></div>
+        </div>
+    </section>
+</main>
+
+
+
+<div class="pagination">
+    <br>
+    <span><a th:href="@{/rank(genre=${genre},region=${region},rank=${rank},pageNo=1)}">首页</a></span>&nbsp;&nbsp;
+    <span th:switch="${currentPage}">
+					<a th:case="1" th:href="@{/rank(genre=${genre},region=${region},rank=${rank},pageNo=${currentPage})}">上一页</a>&nbsp;&nbsp;
+					<a  th:case="*" th:href="@{/rank(genre=${genre},region=${region},rank=${rank},pageNo=${currentPage - 1})}">上一页</a>
+				</span>
+
+    <span th:if="${currentPage}==${PageCount}">
+				<a th:href="@{/rank(genre=${genre},region=${region},rank=${rank},pageNo=1)}">下一页</a>&nbsp;&nbsp;
+			</span>
+    <span th:unless="${currentPage}==${PageCount}">
+				<a th:href="@{/rank(genre=${genre},region=${region},rank=${rank},pageNo=${currentPage + 1})}">下一页</a>
+			</span>
+
+    <span>&nbsp;&nbsp;<a th:href="@{/rank(genre=${genre},region=${region},rank=${rank},pageNo=${PageCount})}">尾页</a></span>
+    <br/><br/>
+
+</div>
+
+
+
+</body>
+</html>

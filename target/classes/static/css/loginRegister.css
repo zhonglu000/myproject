@@ -1,0 +1,160 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    margin: 0;
+    background: linear-gradient(135deg, #F0F8FF 0%, #FFFFFF 100%);
+}
+
+.form-signin {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 30px;
+    border-radius: 15px;
+    width: 100%;
+    height: 75%;
+    max-width: 400px;
+    box-shadow: 0 4px 15px rgba(30, 144, 255, 0.15);
+    position: relative;
+    margin: 0 auto;
+    border: 2px solid #1E90FF;
+    transition: all 0.3s ease;
+}
+
+.form-signin:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(30, 144, 255, 0.25);
+    border-color: #0066CC;
+}
+
+.form-signin img {
+    margin: 20px 0;
+}
+
+.form-signin h1 {
+    margin-bottom: 20px;
+    text-align: center;
+    color: #1E90FF;
+    font-weight: bold;
+}
+
+.form-signin .form-control {
+    padding: 12px;
+    font-size: 16px;
+    width: 70%;
+    margin: 20px 40px;
+    background-color: #FFFFFF;
+    border: 1px solid #1E90FF;
+    color: #333333;
+    border-radius: 5px;
+    transition: all 0.3s ease;
+}
+
+.form-signin .form-control:focus {
+    outline: none;
+    border-color: #0066CC;
+    box-shadow: 0 0 8px rgba(30, 144, 255, 0.2);
+}
+
+.form-signin .checkbox {
+    width: 75%;
+    margin: 20px 40px;
+    color: #333333;
+}
+
+.form-signin button {
+    padding: 12px;
+    font-size: 18px;
+    width: 75%;
+    margin: 20px 40px;
+    background-color: #1E90FF;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 500;
+}
+
+.form-signin button:hover {
+    background-color: #0066CC;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 5px rgba(0, 102, 204, 0.2);
+}
+
+.form-signin p {
+    margin: 20px 20px 0;
+    width: 75%;
+    text-align: center;
+    color: #333333;
+}
+
+.form-signin a {
+    margin-left: 20px;
+    margin-right: 20px;
+    margin-top: 10px;
+    display: inline-block;
+    color: #1E90FF;
+    transition: all 0.3s ease;
+}
+
+.form-signin a:hover {
+    color: #0066CC;
+    transform: translateY(-1px);
+}
+
+#returnUrl {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background-color: transparent;
+    border: 2px solid #1E90FF;
+    color: #1E90FF;
+    padding: 8px 16px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-radius: 8px;
+    width: auto;
+    margin: 0;
+}
+
+#returnUrl:hover {
+    background-color: #1E90FF;
+    color: #FFFFFF;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 5px rgba(30, 144, 255, 0.2);
+}
+
+#btn {
+    background-color: #1E90FF;
+    border: none;
+    color: #FFFFFF;
+    padding: 15px 32px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-radius: 5px;
+}
+
+#btn:hover {
+    background-color: #0066CC;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 5px rgba(0, 102, 204, 0.2);
+}
+
+@media (max-width: 768px) {
+    .form-signin {
+        margin-left: 5%;
+        max-width: 90%;
+    }
+}

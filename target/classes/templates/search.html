@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>电影搜索</title>
+    <link rel="stylesheet" href="/css/navbar.css">
+    <link rel="stylesheet" href="/css/common.css">
+    <style>
+        body {
+            background-color: #FFFFFF;
+            color: #333333;
+        }
+
+        .search-type {
+            margin-bottom: 15px;
+            text-align: center;
+            color: #333333;
+        }
+
+        .search-type label {
+            margin-right: 20px;
+            cursor: pointer;
+            color: #333333;
+        }
+
+        .search-type input[type="radio"] {
+            margin-right: 5px;
+        }
+
+        form {
+            background-color: #FFFFFF;
+            border: 1px solid #1E90FF;
+            padding: 20px;
+            margin: auto;
+            width: 50%;
+            margin-top: 150px;
+            box-shadow: 0 0 20px rgba(30, 144, 255, 0.2);
+        }
+
+        form input[type="text"] {
+            background-color: #FFFFFF;
+            border: 1px solid #1E90FF;
+            color: #333333;
+            padding: 8px;
+            width: 70%;
+            margin-right: 10px;
+        }
+
+        form button {
+            background-color: #1E90FF;
+            color: #FFFFFF;
+            border: none;
+            padding: 8px 20px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        form button:hover {
+            background-color: #0066CC;
+        }
+
+        .movie {
+            position: relative;
+            border: 1px solid #1E90FF;
+            padding: 10px;
+            border-radius: 5px;
+            margin: auto;
+            width: 75%;
+            height: 10%;
+            background-color: #FFFFFF;
+            box-shadow: 0 0 20px rgba(30, 144, 255, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .movie h2 {
+            margin: 0;
+            font-size: 1.5em;
+            color: #333333;
+        }
+
+        .movie img {
+            height: 150px;
+            float: left;
+            margin-right: 10px;
+            border: 1px solid #1E90FF;
+            border-radius: 5px;
+        }
+
+        .movie p {
+            margin-top: 5px;
+            color: #333333;
+        }
+
+        .clear {
+            clear: both;
+        }
+
+        .pagination {
+            position: absolute;
+            left: 0;
+            right: 0;
+            background-color: #FFFFFF;
+            padding: 1px 0;
+            text-align: center;
+            border-top: 1px solid #1E90FF;
+        }
+
+        .pagination a {
+            color: #1E90FF;
+            padding: 8px 16px;
+            text-decoration: none;
+            transition: background-color .3s;
+            border: 1px solid #1E90FF;
+            margin: 0 4px;
+        }
+
+        .pagination a.active {
+            background-color: #1E90FF;
+            color: #FFFFFF;
+            border: 1px solid #1E90FF;
+        }
+
+        .pagination a:hover:not(.active) {
+            background-color: #E6F3FF;
+        }
+
+        .details-button {
+            background-color: #1E90FF;
+            color: #FFFFFF;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px 0;
+            transition: background-color 0.3s;
+        }
+
+        .details-button:hover {
+            background-color: #0066CC;
+        }
+
+        h1 {
+            color: #333333;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .search-container {
+            width: 80%;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #FFFFFF;
+            border: 1px solid #1E90FF;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(30, 144, 255, 0.2);
+        }
+
+        .movie-card {
+            display: inline-block;
+            width: 200px;
+            margin: 10px;
+            padding: 10px;
+            background-color: #FFFFFF;
+            border: 1px solid #1E90FF;
+            border-radius: 5px;
+            text-align: center;
+        }
+    </style>
+    <script src="/js/VipLabel.js"></script>
+</head>
+<body>
+<div class="navbar">
+    <div class="left-links">
+        <a th:href="@{/index}">主页</a>
+        <a th:href="@{/rank}">分类</a>
+        <a th:href="@{/search}">搜索</a>
+        <a th:href="@{/PayView}">商城</a>
+
+    </div>
+    <div class="right-links">
+        <a id="vip-tag" style="display: none;">VIP</a>
+        <a id="noVip-tag" href="/vip.html" style="cursor: pointer; text-decoration: none; color: inherit;">普通</a>
+        <div th:if="${session.user}">
+                <span id="head_span1">
+                    <a th:href="@{/toLogOut(returnUrl=${httpServletRequest.requestURI + (httpServletRequest.queryString != null ? '?' + httpServletRequest.queryString : '')})}">退出</a>&nbsp;&nbsp;|&nbsp;&nbsp;
+                </span>
+        </div>
+        <div th:unless="${session.user}">
+                <span id="head_span2">
+                    <a th:href="@{/toLoginPage(returnUrl=${httpServletRequest.requestURI + (httpServletRequest.queryString != null ? '?' + httpServletRequest.queryString : '')})}">登录</a>&nbsp;&nbsp;|&nbsp;&nbsp;
+                    <a th:href="@{/toRegisterPage(returnUrl=${httpServletRequest.requestURI + (httpServletRequest.queryString != null ? '?' + httpServletRequest.queryString : '')})}">注册</a>&nbsp;&nbsp;|&nbsp;&nbsp;
+                </span>
+        </div>
+    </div>
+</div>
+
+
+
+<form action="/search" method="get">
+    <div class="search-type">
+        <label>
+            <input type="radio" name="searchType" value="actor" th:checked="${searchType == 'actor' || searchType == null}"> 按演员搜索
+        </label>
+        <label>
+            <input type="radio" name="searchType" value="director" th:checked="${searchType == 'director'}"> 按导演搜索
+        </label>
+    </div>
+    <input type="text" name="name" placeholder="例:巩俐" th:value="${name}">
+    <button type="submit">Search</button>
+</form>
+<h1>搜索结果</h1>
+<div th:unless="${movies != null and movies.size() > 0}" style="text-align: center;">
+    <h2>无搜索结果</h2>
+</div>
+<div th:each="movie : ${movies}" class="movie">
+    <img th:src="'/image/' + ${movie.image}" th:alt="${movie.name}">
+    <h2 th:text="${movie.name}">Movie Name</h2>
+    <button class="details-button" th:onclick="'location.href=\'/movieView?movieId=' + ${movie.movieId} + '\';'">详情</button>
+    <p th:text="'类型: ' + ${movie.genre}">Genre</p>
+    <p th:text="'地区: ' + ${movie.region}">Region</p>
+    <p th:text="'简介: ' + ${movie.introduce}">Introduction</p>
+    <div class="clear"></div>
+</div>
+
+
+<div class="pagination">
+    <br>
+    <span th:if="${PageCount > 0}">
+        <span><a th:href="@{/search(name=${name},searchType=${searchType},pageNo=1)}">首页</a></span>&nbsp;&nbsp;
+        <span th:switch="${currentPage}">
+            <a th:case="1" th:href="@{/search(name=${name},searchType=${searchType},pageNo=${currentPage})}">上一页</a>&nbsp;&nbsp;
+            <a th:case="*" th:href="@{/search(name=${name},searchType=${searchType},pageNo=${currentPage - 1})}">上一页</a>
+        </span>
+
+        <span th:text="${currentPage}">1</span> / <span th:text="${PageCount}">1</span>
+
+        <span th:if="${currentPage}==${PageCount}">
+            <a th:href="@{/search(name=${name},searchType=${searchType},pageNo=1)}">下一页</a>&nbsp;&nbsp;
+        </span>
+        <span th:unless="${currentPage}==${PageCount}">
+            <a th:href="@{/search(name=${name},searchType=${searchType},pageNo=${currentPage + 1})}">下一页</a>
+        </span>
+
+        <span>&nbsp;&nbsp;<a th:href="@{/search(name=${name},searchType=${searchType},pageNo=${PageCount})}">尾页</a></span>
+    </span>
+    <br/><br/>
+</div>
+</body>
+</html>
